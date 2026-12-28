@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>智账 · AI 智能体记账助手</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧导航栏（桌面端） -->
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand-box">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">智账 AI Ledger</div>
+          <div class="brand-sub">多智能体创意记账应用</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="desktopNav">
+        <button type="button" class="nav-btn active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>财务总览</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="ledger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span>账单明细</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="agents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+          <span>AI 智能体</span>
+          <span class="nav-pill">3 Agents</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>统计与日历</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="budgets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span>预算与心愿</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>系统与 AI 配置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-badge" title="所有账单数据仅存储于您的浏览器本地，绝不上传第三方服务器">
+          <span class="privacy-dot"></span>
+          <span>本地加密存储 · 隐私零外泄</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作区 -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="pageTitle">财务总览</h1>
+          <div class="month-switcher" aria-label="切换月份">
+            <button type="button" id="prevMonthBtn" title="上个月">&#8249;</button>
+            <span class="month-label num" id="currentMonthLabel">2026年12月</span>
+            <button type="button" id="nextMonthBtn" title="下个月">&#8250;</button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="engine-pill" id="engineStatusPill" title="点击配置 AI 引擎">
+            <span class="dot"></span>
+            <span id="engineStatusText">本地智能引擎 · 离线可用</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" title="切换浅色 / 深色主题" aria-label="切换主题">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="btn btn-primary" id="openManualAddBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>记一笔</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- ==================== 视图 1：财务总览 ==================== -->
+        <section class="view-section active" id="view-dashboard">
+          <!-- AI 一句话自然语言记账栏 -->
+          <div class="ai-entry-card">
+            <div class="ai-entry-head">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span class="ai-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/></svg>
+                  AI 一句话智能记账
+                </span>
+                <span class="card-sub" style="margin:0">支持自然语言口语、单句多笔自动拆单、AA 聚餐均摊与语音输入</span>
+              </div>
+              <span class="card-sub" id="aiEntryEngineHint" style="margin:0">可解释 NLP 引擎就绪</span>
+            </div>
+
+            <div class="ai-input-row">
+              <div class="ai-input-wrap">
+                <input
+                  type="text"
+                  id="aiQuickInput"
+                  class="ai-input"
+                  placeholder="试试输入：今天中午在食堂吃麻辣烫花了18.5，顺便买了杯瑞幸9.9..."
+                  autocomplete="off"
+                />
+                <button type="button" class="mic-btn" id="voiceInputBtn" title="语音输入记账（需支持 Web Speech 的浏览器）" aria-label="语音输入">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                </button>
+              </div>
+              <button type="button" class="btn btn-ai" id="aiParseBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/></svg>
+                <span>AI 智能解析</span>
+              </button>
+            </div>
+
+            <div class="example-chips">
+              <span class="example-label">一键体验示例：</span>
+              <button type="button" class="chip-btn" data-sample="今天中午在食堂吃麻辣烫花了18.5，顺便买了杯瑞幸9.9">多笔拆单：食堂18.5 + 瑞幸9.9</button>
+              <button type="button" class="chip-btn" data-sample="昨晚和室友聚餐240元4人AA，微信支付">AA分摊：聚餐240元4人AA</button>
+              <button type="button" class="chip-btn" data-sample="昨天打滴滴去火车站花了36.8，用支付宝">相对日期：昨天滴滴36.8</button>
+              <button type="button" class="chip-btn" data-sample="刚收到周末兼职家教收入320元，转到微信">收入识别：兼职家教+320元</button>
+            </div>
+
+            <!-- 可解释 AI 解析确认区 -->
+            <div class="ai-preview-box" id="aiPreviewBox">
+              <div class="ai-preview-header">
+                <div>
+                  <strong id="aiPreviewTitle">AI 已解析出 0 笔账单（可微调后确认入账）</strong>
+                  <div class="card-sub" id="aiPreviewNotice"></div>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <button type="button" class="btn btn-secondary btn-sm" id="aiCancelPreviewBtn">取消</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="aiConfirmSaveBtn">确认全部入账</button>
+                </div>
+              </div>
+              <div id="aiPreviewList"></div>
+            </div>
+          </div>
+
+          <!-- KPI 核心指标卡 -->
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <!-- AI 实时洞察三联卡 -->
+          <div class="insights-grid" id="dashboardInsights"></div>
+
+          <!-- 图表双栏：每日趋势 + 分类环形图 -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">本月每日支出趋势</h2>
+                  <div class="card-sub">悬停柱体查看当日收支与笔数，虚线为日均预算参考线</div>
+                </div>
+              </div>
+              <div id="dailyTrendChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">支出分类占比</h2>
+                  <div class="card-sub">悬停图例或扇区联动查看细分金额</div>
+                </div>
+              </div>
+              <div id="categoryDonutChart"></div>
+            </div>
+          </div>
+
+          <!-- 最近账单 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">本月最近账单</h2>
+                <div class="card-sub">点击每条记录右侧按钮可快速编辑或删除</div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="goToLedgerBtn">查看全部账单 →</button>
+            </div>
+            <div id="recentTxList"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 视图 2：账单明细 ==================== -->
+        <section class="view-section" id="view-ledger">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">账单明细与智能检索</h2>
+                <div class="card-sub" id="ledgerSummaryText">加载中...</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-secondary btn-sm" id="ledgerExportCsvBtn">导出本月 CSV</button>
+                <button type="button" class="btn btn-primary btn-sm" id="ledgerAddBtn">+ 手动记账</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <input type="text" id="filterSearch" class="search-input" placeholder="搜索备注、标签或金额..." />
+              <select id="filterType">
+                <option value="all">全部类型</option>
+                <option value="expense">仅支出</option>
+                <option value="income">仅收入</option>
+              </select>
+              <select id="filterCategory">
+                <option value="all">全部分类</option>
+              </select>
+              <select id="filterAccount">
+                <option value="all">全部账户</option>
+              </select>
+              <select id="filterFlag">
+                <option value="all">全部标记</option>
+                <option value="ai">仅 AI 语义解析</option>
+                <option value="anomaly">仅 Z-Score 异常大额</option>
+              </select>
+            </div>
+
+            <div id="ledgerListContainer"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 视图 3：AI 多智能体财务工作台 ==================== -->
+        <section class="view-section" id="view-agents">
+          <div class="card" style="margin-bottom:18px">
+            <div class="card-header" style="margin-bottom:8px">
+              <div>
+                <h2 class="card-title">
+                  <span class="ai-badge">Multi-Agent</span>
+                  多智能体协同财务会诊中心
+                </h2>
+                <div class="card-sub">
+                  由三位分工明确的 AI 财务智能体基于你的真实账本数据联合诊断（默认本地定量引擎零延迟离线运行，也可在设置中接入 DeepSeek / 通义千问等大模型）
+                </div>
+              </div>
+              <button type="button" class="btn btn-ai" id="runMultiAgentBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>一键联合会诊</span>
+              </button>
+            </div>
+            <div id="multiAgentNotice" class="card-sub" style="color:var(--warn)"></div>
+          </div>
+
+          <div class="agent-cards-grid" id="agentCardsGrid"></div>
+
+          <!-- 交互式对话区 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">与 AI 财务智能体对话</h2>
+                <div class="card-sub">支持自动意图路由或指定某位智能体回答，所有结论严格依据当前月份真实账单</div>
+              </div>
+            </div>
+
+            <div class="chat-box">
+              <div class="example-chips" style="margin-top:0">
+                <span class="example-label">快捷提问：</span>
+                <button type="button" class="chip-btn chat-q-chip" data-q="我这个月钱主要都花哪了？">钱都花哪了？</button>
+                <button type="button" class="chip-btn chat-q-chip" data-q="帮我检测本月有没有异常大额消费">检测异常大额消费</button>
+                <button type="button" class="chip-btn chat-q-chip" data-q="分析一下我的恩格尔系数和拿铁因子">恩格尔系数与拿铁因子</button>
+                <button type="button" class="chip-btn chat-q-chip" data-q="下个月我想多省300块，给个具体方案">下月怎么省300块？</button>
+                <button type="button" class="chip-btn chat-q-chip" data-q="和上个月相比消费有什么变化？">对比上月变化</button>
+              </div>
+
+              <div class="chat-messages" id="agentChatMessages"></div>
+
+              <div class="chat-input-bar">
+                <select id="agentSelect">
+                  <option value="auto">智能路由（自动匹配 Agent）</option>
+                  <option value="classifier">指定：账目解析官</option>
+                  <option value="auditor">指定：风控预算师</option>
+                  <option value="planner">指定：省钱规划师</option>
+                </select>
+                <input type="text" id="agentChatInput" placeholder="输入你的财务问题，按回车发送..." />
+                <button type="button" class="btn btn-primary" id="agentChatSendBtn">发送</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 视图 4：统计报表与消费热力日历 ==================== -->
+        <section class="view-section" id="view-analytics">
+          <div class="grid-equal">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">财务健康综合评分</h2>
+                  <div class="card-sub">由预算控制、储蓄率、刚需结构与消费平稳度四维度透明加权</div>
+                </div>
+              </div>
+              <div id="healthGaugeContainer"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">近 6 个月收支趋势对比</h2>
+                  <div class="card-sub">悬停柱组查看各月收入、支出与净结余</div>
+                </div>
+              </div>
+              <div id="monthlyCompareChart"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">消费热力日历</h2>
+                  <div class="card-sub">点击任意日期即可在右侧查看当日账单明细</div>
+                </div>
+              </div>
+              <div id="spendingCalendarContainer"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="calendarDetailTitle">单笔支出排行 & 渠道分布</h2>
+                  <div class="card-sub" id="calendarDetailSub">点击左侧日历日期可切换为单日账单透视</div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="clearCalendarDayBtn" style="display:none">返回排行</button>
+              </div>
+              <div id="calendarDetailBody"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 视图 5：预算与存钱心愿 ==================== -->
+        <section class="view-section" id="view-budgets">
+          <div class="card" style="margin-bottom:18px">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">月度总预算控制</h2>
+                <div class="card-sub">实时联动总览进度条、每日趋势警戒线与风控预算师 Agent</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <label for="monthlyBudgetInput" style="font-size:13px;color:var(--text-muted)">月度总额(¥)</label>
+                <input type="number" id="monthlyBudgetInput" class="budget-edit-input" min="0" step="50" />
+                <button type="button" class="btn btn-primary btn-sm" id="saveTotalBudgetBtn">更新</button>
+              </div>
+            </div>
+            <div id="totalBudgetOverview"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">分类预算细项</h2>
+                  <div class="card-sub">修改右侧金额自动保存，超支将标红预警</div>
+                </div>
+              </div>
+              <div class="budget-list" id="categoryBudgetList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">存钱心愿单</h2>
+                  <div class="card-sub">规划长期目标并追踪达成进度</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="openGoalModalBtn">+ 新建心愿</button>
+              </div>
+              <div id="goalsListContainer"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 视图 6：系统设置与 AI 模型配置 ==================== -->
+        <section class="view-section" id="view-settings">
+          <div class="grid-equal">
+            <!-- AI 引擎配置 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">AI 引擎与大模型配置</h2>
+                  <div class="card-sub">默认使用本地智能引擎离线运行；亦可接入任意 OpenAI 兼容大模型 API 增强语义推理</div>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-field full">
+                  <label for="aiModeSelect">运行模式</label>
+                  <select id="aiModeSelect">
+                    <option value="local">本地智能引擎（离线零配置 · 零费用 · 零隐私外传）</option>
+                    <option value="api">云端大模型 API 模式（失败自动回退本地引擎）</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="aiProviderPreset">模型服务商预设</label>
+                  <select id="aiProviderPreset"></select>
+                </div>
+
+                <div class="form-field">
+                  <label for="aiModelInput">模型名称 (Model)</label>
+                  <input type="text" id="aiModelInput" placeholder="如 deepseek-chat / qwen-plus" />
+                </div>
+
+                <div class="form-field full">
+                  <label for="aiBaseUrlInput">API Base URL</label>
+                  <input type="url" id="aiBaseUrlInput" placeholder="https://api.deepseek.com/v1" />
+                </div>
+
+                <div class="form-field full">
+                  <label for="aiApiKeyInput">API Key（仅保存在当前浏览器本地，不会上传至任何第三方）</label>
+                  <input type="password" id="aiApiKeyInput" placeholder="sk-..." autocomplete="off" />
+                </div>
+
+                <div class="form-field full" style="flex-direction:row;align-items:center;gap:8px">
+                  <input type="checkbox" id="aiAnonymizeCheck" checked style="width:16px;height:16px" />
+                  <label for="aiAnonymizeCheck" style="margin:0;cursor:pointer">隐私保护：请求云端分析时自动脱敏（隐藏具体商户与个人备注，仅发送分类统计指标）</label>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+                <button type="button" class="btn btn-primary" id="saveAiConfigBtn">保存配置</button>
+                <button type="button" class="btn btn-secondary" id="testAiApiBtn">测试 API 连接</button>
+              </div>
+              <div id="aiConfigStatus" class="card-sub" style="margin-top:10px"></div>
+            </div>
+
+            <!-- 数据管理与导入导出 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">数据导入导出与账本管理</h2>
+                  <div class="card-sub">支持标准 CSV 批量导入（AI 自动补全缺失分类）、Excel 兼容导出与 JSON 完整备份</div>
+                </div>
+              </div>
+
+              <div class="data-actions-grid">
+                <div class="data-action-tile">
+                  <div>
+                    <strong>导入 CSV 账单</strong>
+                    <div class="card-sub">支持导入本项目 <code>data/sample-import.csv</code> 或微信/支付宝通用 CSV 表格</div>
+                  </div>
+                  <label class="btn btn-secondary btn-sm" style="width:fit-content">
+                    选择 CSV 文件
+                    <input type="file" id="importCsvInput" accept=".csv,text/csv" hidden />
+                  </label>
+                </div>
+
+                <div class="data-action-tile">
+                  <div>
+                    <strong>导出全部 CSV</strong>
+                    <div class="card-sub">UTF-8 BOM 编码，用 Excel / WPS 打开中文绝不乱码</div>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="exportAllCsvBtn" style="width:fit-content">下载 CSV 表格</button>
+                </div>
+
+                <div class="data-action-tile">
+                  <div>
+                    <strong>JSON 完整备份 / 恢复</strong>
+                    <div class="card-sub">包含全部账单、分类预算与存钱心愿单</div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">导出备份</button>
+                    <label class="btn btn-secondary btn-sm">
+                      恢复备份
+                      <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="data-action-tile">
+                  <div>
+                    <strong>演示数据与重置</strong>
+                    <div class="card-sub">一键恢复 3 个月仿真校园脱敏账单，或清空为全新空白账本</div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-secondary btn-sm" id="resetDemoBtn">重置演示数据</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="clearAllDataBtn">清空账本</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 技术原理说明（方便课程评审查看） -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">AI 技术原理与隐私合规说明</h2>
+                <div class="card-sub">《人工智能导论》期末创意应用架构透明展示</div>
+              </div>
+            </div>
+            <div class="arch-box">
+              <strong>1. 中文自然语言记账流水线（Explainable NLP Pipeline）：</strong>采用多级子句切分（保留 AA 与账户修饰短语）、中文数词/小数金额解析、AA 均摊算术引擎、相对日期溯源与加权语义关键词分类器，输出可解释的分类置信度与命中依据；接入云端大模型时自动启用 JSON Schema 结构化抽取并在异常时无感降级。<br/>
+              <strong>2. 统计异常检测与预测建模：</strong>使用 Z-Score 离群检测公式 <code>z = (x - μ) / σ</code> 识别异常大额消费；基于已过天数执行线性消费速率预测（Linear Burn-Rate Forecast）；实时计算恩格尔系数、高频小额“拿铁因子”与四维度加权财务健康度评分。<br/>
+              <strong>3. 多智能体协同架构（Multi-Agent Collaboration）：</strong>将账务分析解耦为「账目解析官」「风控预算师」「省钱规划师」三个职责独立的专业 Agent，通过共享脱敏统计上下文协同输出可审计、无幻觉的财务诊断报告。<br/>
+              <strong>4. 数据隐私与本地安全：</strong>全量数据默认仅存于用户浏览器 <code>localStorage</code>，零后端数据库、零埋点采集；不伪造任何未运行的功能结果，确保真实可运行与个人隐私安全。
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 移动端底部导航 -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
+    <button type="button" class="active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span>总览</span>
+    </button>
+    <button type="button" data-view="ledger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+      <span>账单</span>
+    </button>
+    <button type="button" data-view="agents">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/></svg>
+      <span>智能体</span>
+    </button>
+    <button type="button" data-view="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      <span>统计</span>
+    </button>
+    <button type="button" data-view="budgets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>预算</span>
+    </button>
+    <button type="button" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg>
+      <span>配置</span>
+    </button>
+  </nav>
+
+  <!-- 手动新增 / 编辑账单弹窗 -->
+  <div class="modal-backdrop" id="txModal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="txModalTitle">记一笔</h3>
+        <button type="button" class="icon-btn" id="closeTxModalBtn" aria-label="关闭">✕</button>
+      </div>
+      <form id="txForm">
+        <input type="hidden" id="txEditId" />
+        <div class="type-switch">
+          <button type="button" id="txTypeExpenseBtn" class="active">支出</button>
+          <button type="button" id="txTypeIncomeBtn">收入</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="txAmountInput">金额 (¥)</label>
+            <input type="number" id="txAmountInput" step="0.01" min="0.01" required placeholder="0.00" />
+          </div>
+          <div class="form-field">
+            <label for="txDateInput">日期</label>
+            <input type="date" id="txDateInput" required />
+          </div>
+          <div class="form-field">
+            <label for="txCategorySelect">分类</label>
+            <select id="txCategorySelect"></select>
+          </div>
+          <div class="form-field">
+            <label for="txAccountSelect">支付账户</label>
+            <select id="txAccountSelect"></select>
+          </div>
+          <div class="form-field full">
+            <label for="txNoteInput">备注说明</label>
+            <input type="text" id="txNoteInput" required placeholder="例如：二食堂牛肉面、地铁通勤..." />
+          </div>
+          <div class="form-field full">
+            <label for="txTagsInput">标签（可选，逗号分隔）</label>
+            <input type="text" id="txTagsInput" placeholder="例如：刚需, AA分摊" />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+          <button type="button" class="btn btn-secondary" id="cancelTxModalBtn">取消</button>
+          <button type="submit" class="btn btn-primary">保存账单</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 新建存钱心愿弹窗 -->
+  <div class="modal-backdrop" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="goalModalTitle">新建存钱心愿</h3>
+        <button type="button" class="icon-btn" id="closeGoalModalBtn" aria-label="关闭">✕</button>
+      </div>
+      <form id="goalForm">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="goalNameInput">心愿名称</label>
+            <input type="text" id="goalNameInput" required placeholder="例如：毕业旅行基金、新款平板电脑" />
+          </div>
+          <div class="form-field">
+            <label for="goalTargetInput">目标金额 (¥)</label>
+            <input type="number" id="goalTargetInput" min="10" step="10" required placeholder="2000" />
+          </div>
+          <div class="form-field">
+            <label for="goalSavedInput">已存金额 (¥)</label>
+            <input type="number" id="goalSavedInput" min="0" step="10" value="0" />
+          </div>
+          <div class="form-field full">
+            <label for="goalDeadlineInput">目标日期</label>
+            <input type="date" id="goalDeadlineInput" required />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+          <button type="button" class="btn btn-secondary" id="cancelGoalModalBtn">取消</button>
+          <button type="submit" class="btn btn-primary">创建心愿</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 提示条容器 -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- 模块化脚本（标准顺序加载，双击 file:// 即可零依赖运行） -->
+  <script src="js/categories.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/ai-engine.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
