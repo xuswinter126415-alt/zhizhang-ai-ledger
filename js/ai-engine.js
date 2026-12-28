@@ -738,21 +738,45 @@ window.ZhiZhang = window.ZhiZhang || {};
       };
     });
 
-    // 财务健康评分（0-100，透明四维度加权）
-    let budgetScore = 24;
-    if (monthlyBudget > 0) {
-      if (budgetUsagePct <= 80) budgetScore = 30;
-      else if (budgetUsagePct <= 100) budgetScore = Math.round(30 - (budgetUsagePct - 80) * 0.45);
-      else budgetScore = Math.max(4, Math.round(21 - (budgetUsagePct - 100) * 0.4));
+    // 财务健康评分（0-100，透明四维度加权；无账单时不虚构评分）
+    let health;
+    if (monthTxs.length === 0) {
+      health = {
+        total: null,
+        grade: '暂无数据',
+        breakdown: [
+          { label: '预算控制力', score: 0, max: 30 },
+          { label: '储蓄结余率', score: 0, max: 25 },
+          { label: '消费结构健康', score: 0, max: 25 },
+          { label: '支出平稳度', score: 0, max: 20 }
+        ]
+      };
+    } else {
+      let budgetScore = 24;
+      if (monthlyBudget > 0) {
+        if (budgetUsagePct <= 80) budgetScore = 30;
+        else if (budgetUsagePct <= 100) budgetScore = Math.round(30 - (budgetUsagePct - 80) * 0.45);
+        else budgetScore = Math.max(4, Math.round(21 - (budgetUsagePct - 100) * 0.4));
+      }
+      const savingsScore = totalIncome > 0
+        ? Math.min(25, Math.max(0, Math.round((savingsRate / 30) * 25)))
+        : (totalExpense === 0 ? 20 : 12);
+      const structureScore = totalExpense > 0
+        ? Math.min(25, Math.max(8, Math.round(25 - Math.max(0, (100 - essentialRatio) - 45) * 0.4 - Math.max(0, engelStrict - 55) * 0.3)))
+        : 22;
+      const stabilityScore = Math.max(6, 20 - anomalies.length * 4 - overBudgetCategories.length * 2);
+      const healthScore = Math.min(100, Math.max(0, budgetScore + savingsScore + structureScore + stabilityScore));
+      health = {
+        total: healthScore,
+        grade: healthScore >= 85 ? '优秀' : healthScore >= 70 ? '良好' : healthScore >= 55 ? '需关注' : '警戒',
+        breakdown: [
+          { label: '预算控制力', score: budgetScore, max: 30 },
+          { label: '储蓄结余率', score: savingsScore, max: 25 },
+          { label: '消费结构健康', score: structureScore, max: 25 },
+          { label: '支出平稳度', score: stabilityScore, max: 20 }
+        ]
+      };
     }
-    const savingsScore = totalIncome > 0
-      ? Math.min(25, Math.max(0, Math.round((savingsRate / 30) * 25)))
-      : (totalExpense === 0 ? 20 : 12);
-    const structureScore = totalExpense > 0
-      ? Math.min(25, Math.max(8, Math.round(25 - Math.max(0, (100 - essentialRatio) - 45) * 0.4 - Math.max(0, engelStrict - 55) * 0.3)))
-      : 22;
-    const stabilityScore = Math.max(6, 20 - anomalies.length * 4 - overBudgetCategories.length * 2);
-    const healthScore = Math.min(100, Math.max(0, budgetScore + savingsScore + structureScore + stabilityScore));
 
     const topExpenses = [...expenses].sort((a, b) => b.amount - a.amount).slice(0, 5);
 
@@ -791,16 +815,7 @@ window.ZhiZhang = window.ZhiZhang || {};
       sixMonths,
       topExpenses,
       goals: goals || [],
-      health: {
-        total: healthScore,
-        grade: healthScore >= 85 ? '优秀' : healthScore >= 70 ? '良好' : healthScore >= 55 ? '需关注' : '警戒',
-        breakdown: [
-          { label: '预算控制力', score: budgetScore, max: 30 },
-          { label: '储蓄结余率', score: savingsScore, max: 25 },
-          { label: '消费结构健康', score: structureScore, max: 25 },
-          { label: '支出平稳度', score: stabilityScore, max: 20 }
-        ]
-      }
+      health
     };
   }
 
@@ -814,7 +829,7 @@ window.ZhiZhang = window.ZhiZhang || {};
       return {
         agentId,
         title: `${AGENTS[agentId].name} · 暂无当月账单`,
-        summary: `当前所选月份（${m.monthKey}）还没有记账记录。你可以在顶部“AI 一句话记账”中输入消费，或在系统设置中加载演示数据，我就能为你进行深度分析！`,
+        summary: `当前所选月份（${m.monthKey}）还没有真实记账记录。你可以在顶部“AI 一句话记账”或点击“记一笔”录入消费后，我再为你进行精准分析。`,
         bullets: ['支持一句话同时记录多笔账单，例如“食堂吃面16元，瑞幸咖啡9.9元”。', '支持自动计算 AA 聚餐分摊，例如“昨晚聚餐240元4人AA”。'],
         metrics: []
       };
@@ -945,7 +960,7 @@ window.ZhiZhang = window.ZhiZhang || {};
 Z-Score异常大额: ${anomDesc}
 上月总支出: ¥${metrics.prevTotalExpense} | 环比变化: ${metrics.momChangePct !== null ? metrics.momChangePct + '%' : '无数据'}
 存钱目标: ${goalsDesc}
-财务健康评分: ${metrics.health.total}/100 (${metrics.health.grade})`;
+财务健康评分: ${metrics.health.total !== null ? `${metrics.health.total}/100 (${metrics.health.grade})` : '暂无数据'}`;
   }
 
   async function runMultiAgentDiagnosis(metrics, config) {
@@ -1037,7 +1052,7 @@ Z-Score异常大额: ${anomDesc}
   function answerLocally(question, agentId, metrics) {
     const m = metrics;
     if (m.txCount === 0) {
-      return `当前月份（${m.monthKey}）暂无账单数据，先记几笔账单或导入演示数据，我就能基于真实数据回答你的问题啦！`;
+      return `当前月份（${m.monthKey}）暂无账单数据，先记几笔真实账单或导入你的 CSV 账单，我就能严格依据你的账本数据回答问题啦！`;
     }
     if (/花哪|去哪|占比|最大|排行|最多/.test(question)) {
       const top3 = m.categoryBreakdown.slice(0, 3)

@@ -235,6 +235,10 @@ window.ZhiZhang = window.ZhiZhang || {};
   // ==================== 3. 近6个月收支对比柱状图 ====================
   function renderMonthlyCompareChart(container, sixMonths) {
     if (!container) return;
+    if (!sixMonths || !sixMonths.some(m => m.income > 0 || m.expense > 0)) {
+      container.innerHTML = `<div class="chart-empty">暂无历史收支记录，记账后自动生成近 6 个月收支对比柱状图</div>`;
+      return;
+    }
     const W = 540;
     const H = 220;
     const padL = 48;
@@ -369,8 +373,9 @@ window.ZhiZhang = window.ZhiZhang || {};
   // ==================== 5. 财务健康度评分环 ====================
   function renderHealthGauge(container, health) {
     if (!container || !health) return;
-    const score = health.total;
-    const color = score >= 85 ? '#059669' : score >= 70 ? '#0F766E' : score >= 55 ? '#D97706' : '#E11D48';
+    const isEmpty = health.total === null || health.total === undefined;
+    const score = isEmpty ? 0 : health.total;
+    const color = isEmpty ? 'var(--text-muted)' : (score >= 85 ? '#059669' : score >= 70 ? '#0F766E' : score >= 55 ? '#D97706' : '#E11D48');
     const r = 52;
     const c = 2 * Math.PI * r;
     const filled = (score / 100) * c;
@@ -381,7 +386,7 @@ window.ZhiZhang = window.ZhiZhang || {};
         <div class="health-dim">
           <div class="health-dim-head">
             <span>${b.label}</span>
-            <span class="num">${b.score}/${b.max}</span>
+            <span class="num">${isEmpty ? '-' : b.score}/${b.max}</span>
           </div>
           <div class="progress-track sm">
             <div class="progress-fill" style="width:${pct}%; background:${color}"></div>
@@ -401,7 +406,7 @@ window.ZhiZhang = window.ZhiZhang || {};
               transform="rotate(-90 66 66)" />
           </svg>
           <div class="health-ring-center">
-            <div class="health-score num" style="color:${color}">${score}</div>
+            <div class="health-score num" style="color:${color}">${isEmpty ? '--' : score}</div>
             <div class="health-grade">${health.grade}</div>
           </div>
         </div>

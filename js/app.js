@@ -4,11 +4,11 @@
  */
 (function (ZZ) {
   const STORAGE_KEYS = {
-    txs: 'zhizhang_v1_transactions',
-    budgets: 'zhizhang_v1_budgets',
-    goals: 'zhizhang_v1_goals',
-    aiConfig: 'zhizhang_v1_ai_config',
-    theme: 'zhizhang_v1_theme'
+    txs: 'zhizhang_v2_transactions',
+    budgets: 'zhizhang_v2_budgets',
+    goals: 'zhizhang_v2_goals',
+    aiConfig: 'zhizhang_v2_ai_config',
+    theme: 'zhizhang_v2_theme'
   };
 
   const VIEW_TITLES = {
@@ -24,8 +24,8 @@
     view: 'dashboard',
     monthKey: ZZ.formatDate(new Date()).slice(0, 7),
     transactions: [],
-    budgets: ZZ.getDefaultBudgets(),
-    goals: ZZ.getDefaultGoals(),
+    budgets: ZZ.getEmptyBudgets(),
+    goals: [],
     aiConfig: ZZ.getDefaultAIConfig(),
     theme: 'light',
     pendingParsedItems: [],
@@ -38,23 +38,28 @@
 
   const { fmtMoney, escapeHtml } = ZZ.Charts;
 
-  // ==================== 1. 持久化存储 ====================
+  // ==================== 1. 持久化存储（纯净空白启动，绝不预置虚构账单） ====================
   function loadState() {
     try {
+      // 清理旧版可能残留的演示缓存键，确保全新空白账本
+      ['zhizhang_v1_transactions', 'zhizhang_v1_budgets', 'zhizhang_v1_goals'].forEach(k => localStorage.removeItem(k));
+
       const rawTxs = localStorage.getItem(STORAGE_KEYS.txs);
       if (rawTxs) {
         const parsed = JSON.parse(rawTxs);
-        state.transactions = Array.isArray(parsed) ? parsed : ZZ.generateDemoTransactions();
+        state.transactions = Array.isArray(parsed) ? parsed : [];
       } else {
-        state.transactions = ZZ.generateDemoTransactions();
-        saveTransactions();
+        state.transactions = [];
       }
 
       const rawBudgets = localStorage.getItem(STORAGE_KEYS.budgets);
-      if (rawBudgets) state.budgets = { ...ZZ.getDefaultBudgets(), ...JSON.parse(rawBudgets) };
+      if (rawBudgets) state.budgets = { ...ZZ.getEmptyBudgets(), ...JSON.parse(rawBudgets) };
 
       const rawGoals = localStorage.getItem(STORAGE_KEYS.goals);
-      if (rawGoals) state.goals = JSON.parse(rawGoals);
+      if (rawGoals) {
+        const parsedGoals = JSON.parse(rawGoals);
+        state.goals = Array.isArray(parsedGoals) ? parsedGoals : [];
+      }
 
       const rawAi = localStorage.getItem(STORAGE_KEYS.aiConfig);
       if (rawAi) state.aiConfig = { ...ZZ.getDefaultAIConfig(), ...JSON.parse(rawAi) };
@@ -62,7 +67,7 @@
       const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
       if (savedTheme === 'dark' || savedTheme === 'light') state.theme = savedTheme;
     } catch (e) {
-      state.transactions = ZZ.generateDemoTransactions();
+      state.transactions = [];
     }
     applyTheme();
   }
@@ -172,39 +177,41 @@
         <div class="kpi-foot"><span>固定与兼职/奖助汇总</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-top"><span>本月净结余</span><span>储蓄率 ${metrics.savingsRate}%</span></div>
+        <div class="kpi-top"><span>本月净结余</span><span>${metrics.totalIncome > 0 ? `储蓄率 ${metrics.savingsRate}%` : '暂无收入基准'}</span></div>
         <div class="kpi-value ${metrics.balance < 0 ? 'negative' : ''} num">${metrics.balance >= 0 ? '' : '-'}¥${fmtMoney(Math.abs(metrics.balance))}</div>
-        <div class="kpi-foot"><span>财务健康度 ${metrics.health.total}/100（${metrics.health.grade}）</span></div>
+        <div class="kpi-foot"><span>${metrics.health.total !== null ? `财务健康度 ${metrics.health.total}/100（${metrics.health.grade}）` : '记入账单后自动评分'}</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-top"><span>月度预算执行</span><span class="num">${metrics.budgetUsagePct}%</span></div>
+        <div class="kpi-top"><span>月度预算执行</span><span class="num">${metrics.monthlyBudget > 0 ? `${metrics.budgetUsagePct}%` : '未设置'}</span></div>
         <div class="kpi-value num" style="font-size:21px">${remainText}</div>
         <div class="progress-track" style="margin:4px 0 6px">
           <div class="progress-fill ${barClass}" style="width:${budgetPct}%"></div>
         </div>
-        <div class="kpi-foot"><span>预算 ¥${Math.round(metrics.monthlyBudget)}</span><span>预测 ¥${Math.round(metrics.projectedMonthExpense)}</span></div>
+        <div class="kpi-foot"><span>${metrics.monthlyBudget > 0 ? `预算 ¥${Math.round(metrics.monthlyBudget)}` : '点击“预算与心愿”设置'}</span><span>${metrics.expenseCount > 0 ? `预测 ¥${Math.round(metrics.projectedMonthExpense)}` : '暂无预测'}</span></div>
       </div>
     `;
 
     // 实时 AI 洞察卡片
-    const anomalyInsight = metrics.anomalies.length > 0
-      ? `发现 ${metrics.anomalies.length} 笔显著离群支出，最高为【${escapeHtml(metrics.anomalies[0].note)}】¥${fmtMoney(metrics.anomalies[0].amount)}（Z=${metrics.anomalies[0].zScore}）。`
-      : `Z-Score 统计审计显示本月消费波动平稳，未出现明显冲动大额离群支出。`;
+    const anomalyInsight = metrics.expenseCount === 0
+      ? `记入消费后，风控预算师将自动运行 Z-Score 异常检测与月末消费趋势预测。`
+      : (metrics.anomalies.length > 0
+        ? `发现 ${metrics.anomalies.length} 笔显著离群支出，最高为【${escapeHtml(metrics.anomalies[0].note)}】¥${fmtMoney(metrics.anomalies[0].amount)}（Z=${metrics.anomalies[0].zScore}）。`
+        : `Z-Score 统计审计显示本月消费波动平稳，未出现明显冲动大额离群支出。`);
 
     document.getElementById('dashboardInsights').innerHTML = `
       <div class="insight-card">
         <span class="insight-tag" style="background:var(--brand-soft);color:var(--brand-text)">恩格尔系数</span>
-        <div class="insight-title num">${metrics.engelStrict}% <span style="font-weight:500;font-size:12px;color:var(--text-muted)">(含饮品 ${metrics.engelWithDrink}%)</span></div>
-        <div class="insight-desc">${metrics.totalExpense > 0 ? (metrics.engelStrict > 55 ? '餐饮占比较高，可适当平衡外卖频次与食堂就餐比例。' : '餐饮支出占比处于校园健康区间，整体结构均衡。') : '记入消费后自动测算恩格尔系数。'}</div>
+        <div class="insight-title num">${metrics.totalExpense > 0 ? `${metrics.engelStrict}% <span style="font-weight:500;font-size:12px;color:var(--text-muted)">(含饮品 ${metrics.engelWithDrink}%)</span>` : '--'}</div>
+        <div class="insight-desc">${metrics.totalExpense > 0 ? (metrics.engelStrict > 55 ? '餐饮占比较高，可适当平衡外卖频次与食堂就餐比例。' : '餐饮支出占比处于校园健康区间，整体结构均衡。') : '暂无支出记录，记入首笔消费后自动测算恩格尔系数。'}</div>
       </div>
       <div class="insight-card">
         <span class="insight-tag" style="background:var(--ai-soft);color:var(--ai-accent)">拿铁因子 · 高频微消费</span>
-        <div class="insight-title num">¥${fmtMoney(metrics.latteTotal)} <span style="font-weight:500;font-size:12px;color:var(--text-muted)">(${metrics.latteCount} 笔)</span></div>
-        <div class="insight-desc">${metrics.latteCount > 0 ? `单笔≤¥30的饮品零食与轻娱乐累计 ¥${fmtMoney(metrics.latteTotal)}，按年折算约 ¥${Math.round(metrics.latteTotal * 12)}。` : '本月暂无高频小额微消费累积，消费习惯很克制！'}</div>
+        <div class="insight-title num">${metrics.expenseCount > 0 ? `¥${fmtMoney(metrics.latteTotal)} <span style="font-weight:500;font-size:12px;color:var(--text-muted)">(${metrics.latteCount} 笔)</span>` : '--'}</div>
+        <div class="insight-desc">${metrics.expenseCount === 0 ? '自动追踪单笔≤¥30的饮品、零食与轻娱乐高频微消费累积效应。' : (metrics.latteCount > 0 ? `单笔≤¥30的饮品零食与轻娱乐累计 ¥${fmtMoney(metrics.latteTotal)}，按年折算约 ¥${Math.round(metrics.latteTotal * 12)}。` : '本月暂无高频小额微消费累积，消费习惯很克制！')}</div>
       </div>
       <div class="insight-card">
         <span class="insight-tag" style="background:var(--warn-soft);color:var(--warn)">风控异常与月末预测</span>
-        <div class="insight-title num">预计月末 ¥${fmtMoney(metrics.projectedMonthExpense)}</div>
+        <div class="insight-title num">${metrics.expenseCount > 0 ? `预计月末 ¥${fmtMoney(metrics.projectedMonthExpense)}` : '等待账单录入'}</div>
         <div class="insight-desc">${anomalyInsight}</div>
       </div>
     `;
@@ -933,7 +940,7 @@
       const idxTags = header.findIndex(h => /标签|tag/i.test(h));
 
       if (idxAmt === -1) {
-        showToast('未在表头找到“金额”列，请参考 data/sample-import.csv 格式');
+        showToast('未在表头找到“金额”列，请参考 data/csv-template.csv 表头格式');
         return;
       }
 
@@ -1343,26 +1350,17 @@
       e.target.value = '';
     });
 
-    document.getElementById('resetDemoBtn').addEventListener('click', () => {
-      state.transactions = ZZ.generateDemoTransactions();
-      state.budgets = ZZ.getDefaultBudgets();
-      state.goals = ZZ.getDefaultGoals();
-      state.monthKey = ZZ.formatDate(new Date()).slice(0, 7);
+    document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+      if (!confirm('确定清空全部账单、预算与心愿数据吗？建议先导出 JSON 或 CSV 备份。')) return;
+      state.transactions = [];
+      state.budgets = ZZ.getEmptyBudgets();
+      state.goals = [];
       saveTransactions();
       saveBudgets();
       saveGoals();
       state.agentReports = null;
       renderAll();
-      showToast('已重置为 3 个月仿真校园演示账本');
-    });
-
-    document.getElementById('clearAllDataBtn').addEventListener('click', () => {
-      if (!confirm('确定清空全部账单记录吗？建议先导出 JSON 或 CSV 备份。')) return;
-      state.transactions = [];
-      saveTransactions();
-      state.agentReports = null;
-      renderAll();
-      showToast('账本已清空，可随时记入全新账单');
+      showToast('全部本地账本数据已清空');
     });
   }
 

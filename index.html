@@ -440,7 +440,7 @@
                 <div class="data-action-tile">
                   <div>
                     <strong>导入 CSV 账单</strong>
-                    <div class="card-sub">支持导入本项目 <code>data/sample-import.csv</code> 或微信/支付宝通用 CSV 表格</div>
+                    <div class="card-sub">支持导入标准 CSV（表头见 <code>data/csv-template.csv</code>）或微信/支付宝通用账单，缺失分类由 AI 自动补全</div>
                   </div>
                   <label class="btn btn-secondary btn-sm" style="width:fit-content">
                     选择 CSV 文件
@@ -472,12 +472,11 @@
 
                 <div class="data-action-tile">
                   <div>
-                    <strong>演示数据与重置</strong>
-                    <div class="card-sub">一键恢复 3 个月仿真校园脱敏账单，或清空为全新空白账本</div>
+                    <strong>清空本地账本</strong>
+                    <div class="card-sub">一键清除当前浏览器中保存的全部账单、预算与存钱心愿，恢复纯净空白状态</div>
                   </div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button type="button" class="btn btn-secondary btn-sm" id="resetDemoBtn">重置演示数据</button>
-                    <button type="button" class="btn btn-danger btn-sm" id="clearAllDataBtn">清空账本</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="clearAllDataBtn">清空全部数据</button>
                   </div>
                 </div>
               </div>
@@ -496,7 +495,7 @@
               <strong>1. 中文自然语言记账流水线（Explainable NLP Pipeline）：</strong>采用多级子句切分（保留 AA 与账户修饰短语）、中文数词/小数金额解析、AA 均摊算术引擎、相对日期溯源与加权语义关键词分类器，输出可解释的分类置信度与命中依据；接入云端大模型时自动启用 JSON Schema 结构化抽取并在异常时无感降级。<br/>
               <strong>2. 统计异常检测与预测建模：</strong>使用 Z-Score 离群检测公式 <code>z = (x - μ) / σ</code> 识别异常大额消费；基于已过天数执行线性消费速率预测（Linear Burn-Rate Forecast）；实时计算恩格尔系数、高频小额“拿铁因子”与四维度加权财务健康度评分。<br/>
               <strong>3. 多智能体协同架构（Multi-Agent Collaboration）：</strong>将账务分析解耦为「账目解析官」「风控预算师」「省钱规划师」三个职责独立的专业 Agent，通过共享脱敏统计上下文协同输出可审计、无幻觉的财务诊断报告。<br/>
-              <strong>4. 数据隐私与本地安全：</strong>全量数据默认仅存于用户浏览器 <code>localStorage</code>，零后端数据库、零埋点采集；不伪造任何未运行的功能结果，确保真实可运行与个人隐私安全。
+              <strong>4. 数据隐私与本地安全：</strong>应用默认以纯净空白账本启动，不含任何虚构或预设账单数据；用户录入的全部账单仅存于本地浏览器 <code>localStorage</code>，零后端数据库、零埋点采集，所有图表与智能体报告均 100% 依据真实账目实时计算。
             </div>
           </div>
         </section>
@@ -620,7 +619,7 @@
 
   <!-- 模块化脚本（标准顺序加载，双击 file:// 即可零依赖运行） -->
   <script src="js/categories.js"></script>
-  <script src="js/demo-data.js"></script>
+  <script src="js/defaults.js"></script>
   <script src="js/ai-engine.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/app.js"></script>
